@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract ZIP and patch string literal
+      - name: Extract ZIP and fix HomeScreen quote syntax
         run: |
           ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
@@ -27,7 +27,14 @@ jobs:
             fi
             rm -rf extracted_project
           fi
-          sed -i 's/matching ""\$homeSearch""/matching '\''$homeSearch'\''/g' app/src/main/java/com/foodrescue/app/ui/screens/HomeScreen.kt
+          python3 -c '
+          import pathlib
+          p = pathlib.Path("app/src/main/java/com/foodrescue/app/ui/screens/HomeScreen.kt")
+          txt = p.read_text()
+          txt = txt.replace("matching \"$homeSearch\"", "matching '\''$homeSearch'\''")
+          p.write_text(txt)
+          print("Patched HomeScreen.kt successfully")
+          '
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
